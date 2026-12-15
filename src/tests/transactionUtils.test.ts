@@ -6,11 +6,16 @@ import {
 } from "../utils/transactionUtils";
 
 const mockTransactions = [
-  { type: "income", amount: 100, date: new Date() },
-  { type: "expense", amount: 40, date: new Date() },
-  { type: "goal", amount: 10, date: new Date() },
-  { type: "income", amount: 50, date: new Date() },
-  { type: "expense", amount: 20, date: new Date() },
+  { type: "income", amount: 100, date: new Date(),description: `Transaction 1`,
+  category: { name: "Geral" }, },
+  { type: "expense", amount: 40, date: new Date(),description: `Transaction 2`,
+  category: { name: "Geral" }, },
+  { type: "goal", amount: 10, date: new Date(),description: `Transaction 3`,
+  category: { name: "Geral" }, },
+  { type: "income", amount: 50, date: new Date(),description: `Transaction 4`,
+  category: { name: "Geral" }, },
+  { type: "expense", amount: 20, date: new Date(),description: `Transaction 5`,
+  category: { name: "Geral" }, },
 ] as any;
 
 describe("transactionUtils", () => {

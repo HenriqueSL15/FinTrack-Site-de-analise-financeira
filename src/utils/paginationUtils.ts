@@ -26,8 +26,7 @@ const getCurrentPageTransactions = (
     filteredData = filteredData.filter(
       (transaction) =>
         (transaction.description.toLowerCase().includes(search.toLowerCase()) ||
-          transaction.category.name
-            .toLowerCase()
+          transaction.category?.name?.toLowerCase()
             .includes(search.toLowerCase()) ||
           transaction.date
             .split("T")[0]

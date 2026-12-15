@@ -7,6 +7,8 @@ import {
 
 const transactions = Array.from({ length: 10 }, (_, i) => ({
   description: `Transaction ${i + 1}`,
+  category: { name: "Geral" },
+  date: "2025-01-01T00:00:00.000Z",
 })) as any;
 
 describe("paginationUtils", () => {
