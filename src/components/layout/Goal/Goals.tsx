@@ -71,7 +71,7 @@ function Goals() {
   }, [data, queryClient, user]);
 
   return (
-    <div className="w-full h-screen p-8 space-y-10 dark:bg-[#1A1A1A]">
+    <div className="w-full h-screen p-8 space-y-10">
       <div className="flex justify-between items-center">
         <div>
           <h1 className="text-3xl font-bold mb-2 text-zinc-900 dark:text-white">

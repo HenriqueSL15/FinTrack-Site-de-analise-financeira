@@ -7,6 +7,7 @@ import {
   ChartColumnIncreasing,
   ChartPie,
   Settings,
+  Calculator,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
@@ -83,6 +84,17 @@ function Sidebar({
           id="reportsPageButton"
         >
           <ChartColumnIncreasing /> Relatórios
+        </Button>
+        <Button
+          variant={"ghost"}
+          className={`w-full justify-start text-sm gap-2 p-5 cursor-pointer text-neutral-500 ${
+            selected === "simulators" &&
+            "bg-accent text-accent-foreground dark:bg-accent/50"
+          }`}
+          onClick={() => handleClick("simulators")}
+          id="simulatorsPageButton"
+        >
+          <Calculator /> Simuladores
         </Button>
         <Button
           variant={"ghost"}

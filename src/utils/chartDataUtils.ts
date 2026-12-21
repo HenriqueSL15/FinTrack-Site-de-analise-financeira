@@ -1,3 +1,4 @@
+import F from "@/components/layout/Simulators/F";
 import Transaction from "@/types/transaction";
 
 interface AllMonths {
@@ -178,4 +179,29 @@ export function processTransactionsPerCategory(
     labels,
     chartData,
   };
+}
+
+export const getChartValues = (PV: number, flux: F[], n: number) : [number[], number[]] => {
+    let totalDespesas: number[] = new Array(n + 1).fill(0), totalReceitas: number[] = new Array(n + 1).fill(0);
+    totalDespesas[0] += -PV;
+    for(let i = 0;i < flux.length;i++){
+        const f = flux[i]
+        if(f.type == "Despesa") {
+            totalDespesas[f.initialMonth] += -f.value;
+        }else if(f.type == "Receita") {
+            totalReceitas[f.initialMonth] += f.value;
+        }
+    }
+
+    return [totalReceitas, totalDespesas]
+}
+
+export const getChartLabels = (n: number): string[] => {
+    const labels: string[] = [];
+
+    for(let i = 0;i <= n;i++){
+        const text = "Mês "+ i;
+        if(!labels.includes(text)) labels.push(text)
+    }
+    return labels
 }

@@ -90,7 +90,7 @@ function Settings() {
 
   return (
     <div className="w-full h-screen p-8 space-y-10 bg-white dark:bg-[#1a1a1a]">
-      <h1 className="text-3xl font-bold mb-2  text-zinc-900 dark:text-zinc-100">
+      <h1 className="text-3xl font-bold mb-2 text-zinc-900 dark:text-zinc-100">
         Configurações
       </h1>
       <h2 className="text-neutral-500 dark:text-neutral-400">

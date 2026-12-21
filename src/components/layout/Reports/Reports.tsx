@@ -14,7 +14,7 @@ function Reports() {
   };
 
   return (
-    <div className="w-full min-h-screen p-8 space-y-10 dark:bg-[#1a1a1a]">
+    <div className="p-8 space-y-10 w-full h-screen">
       <h1 className="text-3xl font-bold mb-2 text-zinc-900 dark:text-white">
         Relatórios
       </h1>

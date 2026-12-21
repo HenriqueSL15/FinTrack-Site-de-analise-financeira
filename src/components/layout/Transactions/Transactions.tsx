@@ -30,7 +30,7 @@ function Transactions() {
   const totalPages = Math.ceil(totalTransactions / transactionsPerPage);
 
   return (
-    <div className="w-full h-screen p-8 space-y-10 dark:bg-[#1a1a1a]">
+    <div className="w-full h-screen p-8 space-y-10">
       <h1 className="text-3xl font-bold mb-2 text-zinc-900 dark:text-white">
         Transações
       </h1>

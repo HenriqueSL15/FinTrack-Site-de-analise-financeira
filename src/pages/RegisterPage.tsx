@@ -80,7 +80,7 @@ function RegisterPage() {
   }
 
   return (
-    <div className="w-full h-screen flex justify-center items-center dark:bg-[#1a1a1a]">
+    <div className="w-full h-screen flex justify-center items-center">
       <Form {...form}>
         <form
           onSubmit={form.handleSubmit(formSubmitHandler)}
