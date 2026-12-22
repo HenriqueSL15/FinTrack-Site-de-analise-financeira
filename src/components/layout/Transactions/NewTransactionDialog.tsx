@@ -56,7 +56,7 @@ const transactionFormSchema = z.object({
     ),
   category: z.string({
     required_error: "Selecione uma categoria",
-  }),
+  }).min(1),
   installment: z.boolean(),
   installments: z.coerce.number().min(1, {
     message: "Número de parcelas deve ser maior que 0",
@@ -147,7 +147,7 @@ function NewTransactionDialog() {
 
       if (values.installment) {
         const response = await axios.post(
-          `${import.meta.env.VITE_API_URL}/installment/${user?.id}/${categoryId}`,
+          `${import.meta.env.VITE_API_URL}/transaction/installment/${user?.id}/${categoryId}`,
           {
             description: values.description,
             amount: amountInBRL,

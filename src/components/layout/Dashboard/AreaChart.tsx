@@ -33,7 +33,7 @@ function AreaChart() {
   const { user } = useContext(AuthContext);
 
   const { data } = useQuery({
-    queryKey: ["userInfo"],
+    queryKey: ["userInfo", user?.id],
     queryFn: () => getUserInformation(user?.id as number),
     enabled: !!user?.id,
   });

@@ -8,6 +8,7 @@ import Result from "./Result";
 import { CashFlowBarChart } from "./CashFlowBarChart";
 import {calculateFlux, calculateTIR, calculateVPL, parseDecimalInput} from "@/utils/simulatorUtils"
 import { getChartValues, getChartLabels } from "@/utils/chartDataUtils";
+import { toast } from "sonner";
 
 function InvestmentAnalysis({data, setData}: {data: AnaliseInvestimento, setData: React.Dispatch<React.SetStateAction<AnaliseInvestimento>>}){
     const [fData, setFData] = useState<F>({
@@ -17,7 +18,7 @@ function InvestmentAnalysis({data, setData}: {data: AnaliseInvestimento, setData
     });
 
     
-
+    const [cae, setCAE] = useState<Result>()
     const [vpl, setVPL] = useState<Result>();
     const [tir, setTIR] = useState<Result>();
 
@@ -30,6 +31,66 @@ function InvestmentAnalysis({data, setData}: {data: AnaliseInvestimento, setData
 
     const [values, setValues] = useState<[number[], number[]]>([[], []])
     const [labels, setLabels] = useState<string[]>([]);
+
+    const simulate = () => {
+        let hasError = false;
+
+        if(data.PV == 0){
+            toast.error("Coloque um valor diferente de 0 no Valor Inicial");
+            hasError = true;
+        }
+
+        if(data.n == 0){
+            toast.error("Coloque um valor diferente de 0 no Prazo do Projeto");
+            hasError = true;
+        }
+
+        if(hasError){
+            return;
+        }
+
+        setVPL(calculateVPL(data.i/100, flux, data.PV));
+        setTIR(calculateTIR(flux, data.PV, data.i));
+        setValues(getChartValues(data.PV, flux, data.n));
+        setLabels(getChartLabels(data.n));
+    }
+
+    const addFlux = () => {
+        const higher = Math.max(fData.initialMonth, fData.finalMonth || 0)
+        const nextArr = [...data.fArr, fData]
+        let hasError = false;
+        
+        if(fData.type != "Despesa" && fData.type != "Receita"){
+            toast.error("Tipo de entrada está vazio!");
+            hasError = true;
+        }
+
+        if(!fData.value){
+            toast.error("Digite um valor para o fluxo!")
+            hasError = true;
+        }
+
+        if(fData.finalMonth && fData.finalMonth < fData.initialMonth){
+            toast.error("A data final é menor que a data inicial!");
+            hasError = true;
+        }
+
+        if(hasError){
+            return;
+        }
+
+        setData((prev) => ({...prev, fArr: nextArr, n: higher > prev.n ? higher: prev.n}))
+        setFData({
+            type: "",
+            value: 0,
+            initialMonth: 0,
+            finalMonth:undefined
+        })
+        setFValueText("")
+        setFlux(calculateFlux(nextArr))
+
+        toast.success("Fluxo criado com sucesso!")
+    }
 
     return (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6  h-full">  
@@ -83,7 +144,7 @@ function InvestmentAnalysis({data, setData}: {data: AnaliseInvestimento, setData
                                         }} />
                                         <label htmlFor="i" className="text-gray-300/50 pointer-events-none absolute right-3 top-1/10">%a.m.</label>
                                     </div>
-                                    <label htmlFor="i" className="text-sm text-gray-300/50 pointer-events-none w-full">(Opcional - necessário para VPL e Payback descontado)</label>
+                                    <label htmlFor="i" className="text-sm text-gray-300/50 pointer-events-none w-full">(Opcional - necessário para VPL e CAE)</label>
                                 
                                 </div>
                             </div>
@@ -151,19 +212,7 @@ function InvestmentAnalysis({data, setData}: {data: AnaliseInvestimento, setData
                                 
                                 </div>
                             </div>
-                            <button onClick={() => {
-                                const higher = Math.max(fData.initialMonth, fData.finalMonth || 0)
-                                const nextArr = [...data.fArr, fData]
-                                setData((prev) => ({...prev, fArr: nextArr, n: higher > prev.n ? higher: prev.n}))
-                                setFData({
-                                    type: "",
-                                    value: 0,
-                                    initialMonth: 0,
-                                    finalMonth:undefined
-                                })
-                                setFValueText("")
-                                setFlux(calculateFlux(nextArr))
-                            }} className="w-full border border-emerald-800 rounded-lg p-2 cursor-pointer hover:bg-emerald-400/50 transition-all font-semibold flex items-center justify-center gap-1"><Plus/> Adicionar</button>
+                            <button onClick={addFlux} className="w-full border border-emerald-800 rounded-lg p-2 cursor-pointer hover:bg-emerald-400/50 transition-all font-semibold flex items-center justify-center gap-1"><Plus/> Adicionar</button>
                         </div>
 
                         {/* Terceira caixa */}
@@ -193,12 +242,7 @@ function InvestmentAnalysis({data, setData}: {data: AnaliseInvestimento, setData
                                     </tbody>
                                 </table>
                             </div>
-                            <button onClick={() => {
-                                setVPL(calculateVPL(data.i/100, flux, data.PV));
-                                setTIR(calculateTIR(flux, data.PV, data.i));
-                                setValues(getChartValues(data.PV, flux, data.n))
-                                setLabels(getChartLabels(data.n))
-                            }} className="w-full border border-emerald-800 rounded-lg p-2 cursor-pointer hover:bg-emerald-400/50 transition-all font-semibold flex items-center justify-center gap-1"><Calculator/> Realizar Simulação</button>
+                            <button onClick={simulate} className="w-full border border-emerald-800 rounded-lg p-2 cursor-pointer hover:bg-emerald-400/50 transition-all font-semibold flex items-center justify-center gap-1"><Calculator/> Realizar Simulação</button>
                         </div>
                     </div>
 
@@ -208,6 +252,8 @@ function InvestmentAnalysis({data, setData}: {data: AnaliseInvestimento, setData
                         <div className="grid grid-cols-2 2xl:grid-cols-3 gap-3 mb-5">
                             {vpl && <ResultBox res={vpl}/>}
                             {tir && <ResultBox res={tir}/>}
+                            {cae && <ResultBox res={cae}/>}
+
                         </div>
                         {(vpl || tir) && <CashFlowBarChart labels={labels} expense={values[1]} income={values[0]} />}
                     </div>
