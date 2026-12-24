@@ -5,7 +5,7 @@ const conversionRates = {
   EUR: 0.15597,
 };
 
-type SupportedCurrency = keyof typeof conversionRates;
+export type SupportedCurrency = keyof typeof conversionRates;
 
 // Função para converter uma quantidade de uma moeda para outra
 export function convertCurrency(
@@ -71,4 +71,16 @@ export function convertToBRL(
   if (userCurrency === "BRL") return value;
 
   return value / conversionRates[userCurrency];
+}
+
+// Formata um valor para exibição de acordo com a moeda (sem converter a partir de BRL  )
+export function formatCurrencyWithoutConversion(
+  value: number,
+  currency: SupportedCurrency = "BRL"
+): string {
+  return new Intl.NumberFormat("pt-BR", {
+    style: "currency",
+    currency,
+    currencyDisplay: "symbol",
+  }).format(value);
 }

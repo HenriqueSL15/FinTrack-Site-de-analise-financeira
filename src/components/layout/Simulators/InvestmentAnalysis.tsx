@@ -1,5 +1,5 @@
 import { Calculator, Plus } from "lucide-react";
-import { useState } from "react"
+import { useContext, useState } from "react"
 import ResultBox from "./ResultBox";
 import AnaliseInvestimento from "./AnaliseInvestimento";
 import F from "./F";
@@ -9,6 +9,8 @@ import { CashFlowBarChart } from "./CashFlowBarChart";
 import {calculateCAE, calculateFlux, calculateTIR, calculateVPL, parseDecimalInput} from "@/utils/simulatorUtils"
 import { getChartValues, getChartLabels } from "@/utils/chartDataUtils";
 import { toast } from "sonner";
+import { AuthContext } from "@/contexts/AuthContext";
+import { formatCurrencyWithoutConversion } from "@/utils/currencyUtils";
 
 function InvestmentAnalysis({data, setData}: {data: AnaliseInvestimento, setData: React.Dispatch<React.SetStateAction<AnaliseInvestimento>>}){
     const [fData, setFData] = useState<F>({
@@ -17,6 +19,7 @@ function InvestmentAnalysis({data, setData}: {data: AnaliseInvestimento, setData
         initialMonth: 0,
     });
 
+    const {user} = useContext(AuthContext)
     
     const [cae, setCAE] = useState<Result>()
     const [vpl, setVPL] = useState<Result>();
@@ -48,12 +51,14 @@ function InvestmentAnalysis({data, setData}: {data: AnaliseInvestimento, setData
         if(hasError){
             return;
         }
-        const vpl = calculateVPL(data.i/100, flux, data.PV);
-        setVPL(vpl);
-        setTIR(calculateTIR(flux, data.PV, data.i));
-        setCAE(calculateCAE(vpl, data.i/100, data.n));
-        setValues(getChartValues(data.PV, flux, data.n));
-        setLabels(getChartLabels(data.n));
+        if(user){
+            const vpl = calculateVPL(data.i/100, flux, data.PV, user.currency);
+            setVPL(vpl);
+            setTIR(calculateTIR(flux, data.PV, data.i));
+            setCAE(calculateCAE(vpl, data.i/100, data.n, user.currency));
+            setValues(getChartValues(data.PV, flux, data.n));
+            setLabels(getChartLabels(data.n));
+        } 
     }
 
     const addFlux = () => {
@@ -225,18 +230,18 @@ function InvestmentAnalysis({data, setData}: {data: AnaliseInvestimento, setData
                                         <tr className="hover:bg-gray-300/10 transition-all">
                                             <th className="text-start pl-1">Investimento Inicial</th>
                                             <td className="text-start">Mês 0</td>
-                                            <td className="text-start">-R${data.PV}</td>
+                                            <td className="text-start">{formatCurrencyWithoutConversion(-data.PV, user?.currency)}</td>
                                             <td className="text-center pr-1"><p className="bg-gray-600/70 p-0.5 my-1 rounded-full">Investimento</p></td>
                                         </tr>
                                         
                                         {data.fArr.map((f: F, i: number) => {
-                                            const signal = f.type == "Despesa" ? "-" : "";
-                                            const value = (f.value).toString().replace(".",",")
                                             const hasFinalMonth = f.finalMonth != undefined;
+
+                                            if(!user) return;
                                             return <tr className="hover:bg-gray-300/10 transition-all border-t-1 border-gray-300/10">
                                                         <th className="text-start pl-1">Fluxo {i + 1}</th>
                                                         <td className="text-start">{hasFinalMonth ? `Mês ${f.initialMonth} a ${f.finalMonth}` : `Mês ${f.initialMonth}`}</td>
-                                                        <td className="text-start">{signal}R${value}{hasFinalMonth ? "/mês" : ""}</td>
+                                                        <td className="text-start">{formatCurrencyWithoutConversion(f.type == "Despesa" ? -f.value : f.value, user && user.currency)}{hasFinalMonth ? "/mês" : ""}</td>
                                                         <td className="text-center pr-1"><p className={`${f.type == "Despesa" ? "bg-red-500/70" : "bg-emerald-500/70"} rounded-full px-0.5 my-1 cursor`}>{f.type}</p> </td>
                                                     </tr>
                                         })}

@@ -1,7 +1,10 @@
 import F from "@/components/layout/Simulators/F";
 import Result from "@/components/layout/Simulators/Result";
+import { formatCurrencyWithoutConversion, SupportedCurrency } from "./currencyUtils";
 
-export const calculateVPL = (tax: number, flux: F[], PV: number): Result => {
+
+
+export const calculateVPL = (tax: number, flux: F[], PV: number, currency: SupportedCurrency): Result => {
     let totalDespesas = 0, totalReceitas = 0;
 
     for(const f of flux){
@@ -14,7 +17,7 @@ export const calculateVPL = (tax: number, flux: F[], PV: number): Result => {
     const title = "VPL (Valor Presente Líquido)"
     const res = -PV - totalDespesas + totalReceitas;
     const success = res > 0 ? 1 : 0
-    const text = success ? `+R$${res.toFixed(2).toString().replace(".", ",")}` : `-R$${res.toFixed(2).toString().replace(".", ",").replace("-","")}`;
+    const text = formatCurrencyWithoutConversion(res, currency)
     const viable = success ? `VIÁVEL (VPL > 0)` : "NÃO VIÁVEL (VPL < 0)"
     
     return {
@@ -76,7 +79,7 @@ export const calculateTIR = (flux: F[], PV: number, i: number): Result => {
     }        
 }
 
-export const calculateCAE = (vpl: Result, i: number, n: number): Result => {
+export const calculateCAE = (vpl: Result, i: number, n: number, currency: SupportedCurrency): Result => {
     const PV = vpl.res;
     const anualTax = Math.pow((1+i), 12) - 1;
     const anualN = n / 12;
@@ -84,7 +87,7 @@ export const calculateCAE = (vpl: Result, i: number, n: number): Result => {
     const CAE = anualTax == 0 ? PV / anualN : PV * (Math.pow(1+anualTax, anualN) * anualTax)  / (Math.pow(1+anualTax, anualN) - 1);
     const success = CAE > 0 ? 1 : 0;
     const viable = success ? `VIÁVEL (CAE > 0)` : "NÃO VIÁVEL (CAE < 0)";
-    const text = success ? `+R$${CAE.toFixed(2).toString().replace(".", ",")}/ano` : `-R$${CAE.toFixed(2).toString().replace(".", ",").replace("-","")}/ano`;
+    const text = formatCurrencyWithoutConversion(CAE, currency) + "/ano"
 
     return {
         title: "CAE (Custo Anual Equivalente)",

@@ -19,7 +19,7 @@ import axios from "axios";
 import { toast } from "sonner";
 
 function Settings() {
-  const { user } = useContext(AuthContext);
+  const { user, refreshUser } = useContext(AuthContext);
   const { theme, updateTheme } = useContext(ThemeContext);
   const [loading, setLoading] = useState(false);
 
@@ -78,6 +78,7 @@ function Settings() {
         toast.dismiss(loadingToast);
         toast.success("Informações atualizadas!");
         updateTheme(response.data.user.theme);
+        await refreshUser();
       }
     } catch (err) {
       console.log("Error updating settings:", err);
