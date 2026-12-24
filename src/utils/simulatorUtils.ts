@@ -13,9 +13,9 @@ export const calculateVPL = (tax: number, flux: F[], PV: number): Result => {
 
     const title = "VPL (Valor Presente Líquido)"
     const res = -PV - totalDespesas + totalReceitas;
-    const text = res > 0 ? `+R$${res.toFixed(2).toString().replace(".", ",")}` : `-R$${res.toFixed(2).toString().replace(".", ",").replace("-","")}`;
-    const viable = res > 0 ? `VIÁVEL (VPL > 0)` : "NÃO VIÁVEL (VPL < 0)"
     const success = res > 0 ? 1 : 0
+    const text = success ? `+R$${res.toFixed(2).toString().replace(".", ",")}` : `-R$${res.toFixed(2).toString().replace(".", ",").replace("-","")}`;
+    const viable = success ? `VIÁVEL (VPL > 0)` : "NÃO VIÁVEL (VPL < 0)"
     
     return {
         title,
@@ -38,6 +38,16 @@ export const calculateTIR = (flux: F[], PV: number, i: number): Result => {
         b = b * 2;
         valueB = calculateVPL(b/100, flux, PV).res
         iter++;
+    }
+
+    if(valueA * valueB > 0){
+        return {
+            title: "TIR (Taxa Interna de Retorno)",
+            res: NaN,
+            text: "N/A",
+            viable: "Sem TIR real",
+            success: 0,
+        };
     }
 
     let c = (b+a) / 2;
@@ -64,6 +74,25 @@ export const calculateTIR = (flux: F[], PV: number, i: number): Result => {
         text: `${c.toFixed(2).toString().replace(".",",")}%a.m.`,
         viable: `TMA: ${(i).toFixed(2).toString().replace(".",",")}% (${i < c ? "Viável" : "Não viável"})`
     }        
+}
+
+export const calculateCAE = (vpl: Result, i: number, n: number): Result => {
+    const PV = vpl.res;
+    const anualTax = Math.pow((1+i), 12) - 1;
+    const anualN = n / 12;
+
+    const CAE = anualTax == 0 ? PV / anualN : PV * (Math.pow(1+anualTax, anualN) * anualTax)  / (Math.pow(1+anualTax, anualN) - 1);
+    const success = CAE > 0 ? 1 : 0;
+    const viable = success ? `VIÁVEL (CAE > 0)` : "NÃO VIÁVEL (CAE < 0)";
+    const text = success ? `+R$${CAE.toFixed(2).toString().replace(".", ",")}/ano` : `-R$${CAE.toFixed(2).toString().replace(".", ",").replace("-","")}/ano`;
+
+    return {
+        title: "CAE (Custo Anual Equivalente)",
+        res: CAE,
+        success,
+        viable,
+        text
+    }
 }
 
 export const parseDecimalInput = (raw: string): number => {

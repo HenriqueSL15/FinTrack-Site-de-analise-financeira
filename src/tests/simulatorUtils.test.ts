@@ -1,4 +1,5 @@
 import {
+    calculateCAE,
   calculateFlux,
   calculateTIR,
   calculateVPL,
@@ -16,6 +17,19 @@ describe("simulatorUtils", () => {
             expect(parseDecimalInput("-")).toBe(0);
             expect(parseDecimalInput(".")).toBe(0);
             expect(parseDecimalInput("abc")).toBe(0);
+        });
+    });
+
+    describe("calculateCAE", () => {
+        it("calcula CAE com taxa mensal positiva e com taxa zero", () => {
+            const vplMock = { title: "VPL", res: -1494.965109, text: "-R$1494,97", success: 0 };
+            const cae = calculateCAE(vplMock, 0.0105, 4);
+            expect(cae.res).toBeCloseTo(-4878.6, 1);
+            expect(cae.success).toBe(0);
+
+            const caeZero = calculateCAE({ title: "VPL", res: 1200, text: "+R$1200,00", success: 1 }, 0, 12);
+            expect(caeZero.res).toBeCloseTo(1200, 2);
+            expect(caeZero.success).toBe(1);
         });
     });
 
@@ -59,7 +73,9 @@ describe("simulatorUtils", () => {
 
             const negativeFlux: F[] = [{ type: "Receita", value: 100, initialMonth: 1 }];
             const tirNeg = calculateTIR(negativeFlux, 1000, 5);
-            expect(tirNeg.viable).toMatch(/TMA: 5,00% \((Viável|Não viável)\)/);
+            expect(tirNeg.res).toBeNaN();
+            expect(tirNeg.text).toBe("N/A");
+            expect(tirNeg.viable).toBe("Sem TIR real");
         });
     });
 });

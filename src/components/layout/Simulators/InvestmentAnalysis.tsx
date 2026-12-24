@@ -6,7 +6,7 @@ import F from "./F";
 import fType from "./FType";
 import Result from "./Result";
 import { CashFlowBarChart } from "./CashFlowBarChart";
-import {calculateFlux, calculateTIR, calculateVPL, parseDecimalInput} from "@/utils/simulatorUtils"
+import {calculateCAE, calculateFlux, calculateTIR, calculateVPL, parseDecimalInput} from "@/utils/simulatorUtils"
 import { getChartValues, getChartLabels } from "@/utils/chartDataUtils";
 import { toast } from "sonner";
 
@@ -48,9 +48,10 @@ function InvestmentAnalysis({data, setData}: {data: AnaliseInvestimento, setData
         if(hasError){
             return;
         }
-
-        setVPL(calculateVPL(data.i/100, flux, data.PV));
+        const vpl = calculateVPL(data.i/100, flux, data.PV);
+        setVPL(vpl);
         setTIR(calculateTIR(flux, data.PV, data.i));
+        setCAE(calculateCAE(vpl, data.i/100, data.n));
         setValues(getChartValues(data.PV, flux, data.n));
         setLabels(getChartLabels(data.n));
     }
@@ -79,7 +80,7 @@ function InvestmentAnalysis({data, setData}: {data: AnaliseInvestimento, setData
             return;
         }
 
-        setData((prev) => ({...prev, fArr: nextArr, n: higher > prev.n ? higher: prev.n}))
+        setData((prev) => ({...prev, fArr: nextArr, n: Math.max(higher, prev.n)}))
         setFData({
             type: "",
             value: 0,
@@ -255,7 +256,7 @@ function InvestmentAnalysis({data, setData}: {data: AnaliseInvestimento, setData
                             {cae && <ResultBox res={cae}/>}
 
                         </div>
-                        {(vpl || tir) && <CashFlowBarChart labels={labels} expense={values[1]} income={values[0]} />}
+                        {(vpl) && <CashFlowBarChart labels={labels} expense={values[1]} income={values[0]} />}
                     </div>
 
                 </div>

@@ -184,6 +184,7 @@ export function processTransactionsPerCategory(
 export const getChartValues = (PV: number, flux: F[], n: number) : [number[], number[]] => {
     let totalDespesas: number[] = new Array(n + 1).fill(0), totalReceitas: number[] = new Array(n + 1).fill(0);
     totalDespesas[0] += -PV;
+    
     for(let i = 0;i < flux.length;i++){
         const f = flux[i]
         if(f.type == "Despesa") {
